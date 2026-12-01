@@ -1,0 +1,27 @@
+{
+  "name": "saberopolis",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "tauri": "tauri",
+    "android:dev": "node scripts/android.mjs dev",
+    "android:apk": "node scripts/android.mjs build --debug --apk --target aarch64",
+    "android:release": "node scripts/android.mjs build --apk --target aarch64",
+    "test": "node --test \"tests/*.test.mjs\""
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.0",
+    "@fontsource/nunito-sans": "^5.3.0",
+    "@fontsource/silkscreen": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2",
+    "vite": "^6"
+  }
+}

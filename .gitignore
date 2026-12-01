@@ -1,0 +1,25 @@
+# Dependências e builds
+node_modules/
+dist/
+src-tauri/target/
+releases/
+
+# Segredos (nunca commitar)
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+keystore.properties
+
+# Trabalho temporário de agentes (ver AGENTS.md)
+.work/
+.ai/scratch/
+.ai/cache/
+.ai/logs/
+
+# Sistema/editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
