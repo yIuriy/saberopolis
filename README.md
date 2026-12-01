@@ -2,12 +2,14 @@
 
 App de estudos com uma cidade em pixel art que cresce conforme você aprende. Desktop (Windows) e Android, feito com Tauri v2 + JavaScript puro.
 
-- **Idiomas prontos:** inglês e alemão para falantes de português, do A1 ao B2 (47 lições cada), com teste de nível.
+- **Idiomas prontos:** inglês, alemão, espanhol e russo para falantes de português, do A1 ao B2 (47 lições cada), com teste de nível. No russo, dá para responder em letras latinas.
 - **Planos de estudo:** a IA monta um curso sobre qualquer tema (teoria + exercícios), que depois funciona offline.
 - **Cidade:** lições e conversas rendem moedas; a cidade passa por 8 eras, da Aldeia à Colônia Espacial.
 - **Conversa com IA:** correção de frases no idioma ou tutor do tema.
 - **Sincronização:** progresso, cidade e planos entre PC e celular (Supabase).
 - **IA só online:** Gemini, Groq, OpenRouter (com planos grátis), ChatGPT ou Claude, com a chave de cada um.
+
+> ⚠️ **Conteúdo gerado com IA.** As lições de idiomas, o teste de nível e os planos de estudo foram gerados com inteligência artificial e **não foram revisados por professores, falantes nativos ou especialistas**. Podem conter erros; use como apoio, não como fonte única.
 
 ## Começar
 

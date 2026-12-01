@@ -76,14 +76,14 @@ export async function checkAnswer(langName, pt, expected, given) {
  * Um turno de conversa: corrige a última mensagem do aluno e responde no idioma alvo.
  * history = [{role: "tutor"|"aluno", text}]. Retorna {correct, corrected, explanation, reply} ou null.
  */
-export async function chatTurn(langName, history, message) {
+export async function chatTurn(langName, history, message, level) {
   const transcript = history
     .slice(-8)
     .map((m) => `${m.role === "tutor" ? "Tutor" : "Aluno"}: ${m.text}`)
     .join("\n");
   const system =
     `Você é um parceiro de conversa amigável num app de idiomas. O aluno fala português do Brasil ` +
-    `e está aprendendo ${langName.toLowerCase()} (nível iniciante). Responda SOMENTE com JSON válido.`;
+    `e está aprendendo ${langName.toLowerCase()} (nível ${level ? `CEFR ${level}` : "iniciante"}). Responda SOMENTE com JSON válido.`;
   const user =
     `Conversa até agora:\n${transcript || "(início)"}\n\nÚltima mensagem do aluno: "${message}"\n\n` +
     `Tarefas:\n1. Reescreva a mensagem do aluno corrigindo só erros de gramática, ortografia ou palavra em ${langName.toLowerCase()}. ` +

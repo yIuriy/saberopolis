@@ -12,3 +12,4 @@ Uma decisão por arquivo, numerada (`NNNN-titulo-curto.md`), com Contexto · Dec
 | [0006](0006-builds-android-fora-do-caminho-com-acento.md) | Builds Android fora do caminho com acento; sem emulador | Aceito |
 | [0007](0007-distribuicao-fora-das-lojas.md) | Distribuição direta, sem lojas | Aceito |
 | [0008](0008-niveis-cefr-e-teste-de-nivel.md) | Níveis CEFR e teste de nível offline | Aceito |
+| [0009](0009-idiomas-novos-espanhol-e-russo.md) | Espanhol e russo: comparação tolerante e transliteração | Aceito |

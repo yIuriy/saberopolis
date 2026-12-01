@@ -25,10 +25,12 @@
 ## Módulos (src/)
 | Arquivo | Papel |
 |---|---|
-| `main.js` | Telas, navegação por abas, progresso, moedas, tema, teste de nível, caixa de sincronização |
+| `main.js` | Telas, seletor de curso, navegação por abas, progresso, moedas, tema, teste de nível, caixa de sincronização |
 | `lessons.js`, `lessons-extra.js` | Curso A1 (unidades 1–5) de inglês e alemão |
 | `levels-en.js`, `levels-de.js`, `levels-util.js` | A2–B2 em formato compacto (`L()`), lista `LEVELS` |
+| `lessons-es.js`, `lessons-ru.js` | Cursos de espanhol e russo completos (A1–B2; russo com alfabeto) |
 | `placement.js` | Banco de questões do teste de nível |
+| `text.js` | Normalização/comparação de respostas por idioma e transliteração do russo |
 | `plans.js` | Planos de estudo: armazenamento, fila de geração, pausa/retomada |
 | `ai.js` | Prompts, normalização e checagem das respostas da IA |
 | `city.js` | Eras, construções, economia (`COIN`), layout de ruas/lotes, desenho |

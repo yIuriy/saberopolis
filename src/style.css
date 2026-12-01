@@ -469,3 +469,22 @@ select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 .danger-zone { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--linha); }
 .danger-zone .link { justify-self: start; }
 @media (max-width: 520px) { .set-tabs { margin: 0 16px 4px; } .set-tabs button { min-height: 44px; } }
+
+/* Seletor de curso (idiomas + planos) */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.course-pick { position: relative; flex: 1 1 auto; min-width: 0; max-width: 340px; display: flex; }
+.course-pick select { width: 100%; min-height: 40px; appearance: none; -webkit-appearance: none; padding: 8px 38px 8px 16px; border-radius: var(--raio-pilula);
+  border: 1px solid var(--noite); background: var(--noite); color: var(--sobre-noite); font: 700 15px/1.2 var(--font-texto, inherit); cursor: pointer; text-overflow: ellipsis; }
+.course-pick::after { content: ""; position: absolute; right: 16px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--sobre-noite); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.course-pick.gen select { padding-right: 52px; }
+.course-pick.gen::before { content: ""; position: absolute; right: 34px; top: 50%; width: 7px; height: 7px; margin-top: -3px; border-radius: 50%; background: var(--tijolo); animation: dot 1s infinite; }
+.course-pick select option, .course-pick select optgroup { color: var(--tinta); background: var(--superficie); }
+.courses { align-items: center; }
+@media (pointer: coarse), (max-width: 520px) { .course-pick select { min-height: 44px; font-size: 16px; } }
+
+/* Aviso de conteúdo gerado por IA */
+.ai-notice { margin: 0 20px 6px; padding: 10px 12px; font-size: 13px; line-height: 1.45; color: var(--tinta-suave);
+  background: color-mix(in srgb, var(--moeda) 12%, var(--superficie)); border: 1px solid color-mix(in srgb, var(--moeda) 45%, var(--linha)); border-left: 4px solid var(--moeda); border-radius: var(--raio-p); }
+.ai-notice b { color: var(--tinta); }
+.exercise .ai-notice { margin: 14px 0 0; }
+@media (max-width: 520px) { .ai-notice { margin-left: 16px; margin-right: 16px; } }

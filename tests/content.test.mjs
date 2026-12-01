@@ -4,7 +4,7 @@ import { COURSES } from "../src/lessons.js";
 import { LEVELS } from "../src/levels-util.js";
 import { PLACEMENT } from "../src/placement.js";
 
-for (const lang of ["en", "de"]) {
+for (const lang of Object.keys(COURSES)) {
   const units = COURSES[lang].units;
   const lessons = units.flatMap((u) => u.lessons);
 
@@ -15,7 +15,8 @@ for (const lang of ["en", "de"]) {
   });
 
   test(`${lang}: todos os níveis presentes e em ordem`, () => {
-    const seen = [...new Set(units.map((u) => u.level))];
+    // Unidades de preparação (ex.: alfabeto do russo) usam level "pre" e vêm antes do A1.
+    const seen = [...new Set(units.map((u) => u.level).filter((l) => l !== "pre"))];
     assert.deepEqual(seen, LEVELS.map((l) => l.id));
   });
 

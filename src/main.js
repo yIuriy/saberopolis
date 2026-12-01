@@ -13,6 +13,7 @@ import * as sync from "./sync.js";
 import { alertBox, confirmBox, promptBox } from "./dialog.js";
 import { LEVELS, levelIndex } from "./levels-util.js";
 import { PLACEMENT, PASS } from "./placement.js";
+import { norm, ruTranslitMatch } from "./text.js";
 
 const app = document.getElementById("app");
 const ICON_COIN = `<svg class="coin" width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges"><path fill="#ffcd75" d="M2 0h3v1h1v1h1v3h-1v1h-1v1h-3v-1h-1v-1h-1v-3h1v-1h1z"/><path fill="#ef7d57" d="M3 2h1v3h-1z"/></svg>`;
@@ -84,8 +85,6 @@ const shuffle = (a) => {
 };
 const pick = (a, n) => shuffle(a).slice(0, n);
 /** Normaliza para comparar respostas: minúsculas, sem pontuação, ß = ss. */
-const norm = (s) =>
-  s.toLowerCase().replace(/[’`´]/g, "'").replace(/ß/g, "ss").replace(/[.,!?¿¡;:"'()\-]/g, "").replace(/\s+/g, " ").trim();
 const tokens = (s) => s.replace(/[.,!?¿¡;:"]/g, "").split(/\s+/).filter(Boolean);
 
 // ---------- Montagem dos exercícios ----------
@@ -142,9 +141,17 @@ function renderHome() {
       </div>
     </header>
     <div class="courses">
-      ${[...Object.entries(COURSES).map(([k, cc]) => [k, cc.name, false]), ...plans.all().map((p) => [p.id, p.title, plans.progressOf(p).queued > 0])]
-        .map(([k, name, gen]) => `<button class="course ${k === course.id ? "on" : ""}" data-course="${k}">${esc(name)}${gen ? '<i class="gen" title="Gerando conteúdo"></i>' : ""}</button>`)
-        .join("")}
+      <label class="course-pick ${plans.get(course.id) && plans.progressOf(plans.get(course.id)).queued ? "gen" : ""}">
+        <span class="sr">Curso</span>
+        <select id="course-pick">
+          <optgroup label="Idiomas">
+            ${Object.entries(COURSES).map(([k, cc]) => `<option value="${k}" ${k === course.id ? "selected" : ""}>${esc(cc.name)}</option>`).join("")}
+          </optgroup>
+          ${plans.all().length
+            ? `<optgroup label="Planos de estudo">${plans.all().map((p) => `<option value="${p.id}" ${p.id === course.id ? "selected" : ""}>${esc(p.title)}${plans.progressOf(p).queued ? " · gerando…" : ""}</option>`).join("")}</optgroup>`
+            : ""}
+        </select>
+      </label>
       <button class="course new" id="new-plan">+ Novo plano</button>
     </div>
     <main class="tab-body" id="tab-body"></main>
@@ -154,16 +161,13 @@ function renderHome() {
       <button class="${tab === "chat" ? "on" : ""}" data-tab="chat">Conversa</button>
     </nav>`;
 
-  app.querySelectorAll(".course[data-course]").forEach((b) =>
-    b.addEventListener("click", () => {
-      progress.course = b.dataset.course;
-      scrolledTo = null;
-      store.save(progress);
-      renderHome();
-    })
-  );
+  app.querySelector("#course-pick").addEventListener("change", (e) => {
+    progress.course = e.target.value;
+    scrolledTo = null;
+    store.save(progress);
+    renderHome();
+  });
   app.querySelector("#new-plan").addEventListener("click", renderNewPlan);
-  app.querySelector(".course.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   app.querySelectorAll(".tabs button").forEach((b) =>
     b.addEventListener("click", () => {
       tab = b.dataset.tab;
@@ -185,7 +189,9 @@ let scrolledTo = null; // curso cuja trilha já foi rolada até a lição atual 
 function levelHead(id, course) {
   const ls = course.units.filter((u) => u.level === id).flatMap((u) => u.lessons);
   const done = ls.filter((l) => progress.done[l.id]).length;
-  return `<div class="level-head"><span class="lv">${id}</span><span class="lv-name">${esc(LEVELS[levelIndex(id)].name)}</span><span class="lv-count">${done}/${ls.length}</span></div>`;
+  // "pre" = unidade de preparação antes do A1 (ex.: alfabeto cirílico).
+  const [badge, name] = id === "pre" ? ["АБВ", "Alfabeto"] : [id, LEVELS[levelIndex(id)].name];
+  return `<div class="level-head"><span class="lv">${badge}</span><span class="lv-name">${esc(name)}</span><span class="lv-count">${done}/${ls.length}</span></div>`;
 }
 
 // ---------- Teste de nível ----------
@@ -210,6 +216,7 @@ function renderPlacement(t) {
       <p class="prompt">${esc(q.q)}</p>
       <div class="options">${q.opts.map((o) => `<button class="opt">${esc(o)}</button>`).join("")}</div>
       <p class="hint">Não sabe? Use "Não sei": chutar distorce o resultado.</p>
+      ${t.li === 0 && t.qi === 0 ? '<p class="ai-notice" role="note"><b>Conteúdo gerado com IA</b> e não revisado por especialistas: o resultado é uma estimativa, não um certificado de nível.</p>' : ""}
     </section>
     <footer class="check">
       <button id="skip">Não sei</button>
@@ -329,6 +336,7 @@ function renderLessons(body, course) {
       </div>
       <div class="ai-badge ${aiInfo.mode}"><i></i>${esc(aiInfo.label)}</div>
     </section>
+    <p class="ai-notice" role="note"><b>Conteúdo gerado com IA.</b> ${lang ? "As lições e o teste de nível não foram revisados por professores ou falantes nativos" : "Este plano não foi revisado por nenhum especialista"} e podem conter erros. Na dúvida, confira em outra fonte.</p>
     <section class="path">
       ${course.units
         .map(
@@ -715,6 +723,8 @@ function renderCity(body, c, course) {
 const GREETING = {
   en: { text: "Hi! How are you today?", pt: "Oi! Como você está hoje?" },
   de: { text: "Hallo! Wie geht es dir heute?", pt: "Olá! Como você está hoje?" },
+  es: { text: "¡Hola! ¿Cómo estás hoy?", pt: "Olá! Como você está hoje?" },
+  ru: { text: "Привет! Как у тебя дела сегодня?", pt: "Oi! Como você está hoje?" },
 };
 const chats = {}; // histórico por idioma, só na sessão
 
@@ -816,7 +826,7 @@ function renderChat(body, course) {
       if (tab === "chat" && progress.course === lang) renderHome();
       return;
     }
-    const r = await ai.chatTurn(course.name, history, text);
+    const r = await ai.chatTurn(course.name, history, text, progress.level?.[course.id]);
     mine.pending = false;
     if (!r) {
       log.push({ role: "tutor", text: "(A IA não respondeu. Tente de novo.)" });
@@ -901,7 +911,7 @@ async function startLesson(lesson) {
 
   const queue = buildExercises(lesson, extra);
   const total = queue.length;
-  const st = { lesson, langName, queue, total, doneCount: 0, mistakes: 0, coins: 0, redo: !!progress.done[lesson.id], retried: new Set() };
+  const st = { lesson, langName, lang: course.id, queue, total, doneCount: 0, mistakes: 0, coins: 0, redo: !!progress.done[lesson.id], retried: new Set() };
   renderExercise(st);
 }
 
@@ -963,7 +973,7 @@ function renderExercise(st) {
     });
     getAnswer = () => [...line.children].map((c) => c.textContent).join(" ");
   } else {
-    area.innerHTML = `<textarea id="typed" rows="3" placeholder="${ex.type === "typed" ? "Digite a resposta" : "Digite a tradução"}" spellcheck="false"></textarea>`;
+    area.innerHTML = `<textarea id="typed" rows="3" placeholder="${ex.type === "typed" ? "Digite a resposta" : st.lang === "ru" ? "Digite a tradução (cirílico ou letras latinas: privet)" : "Digite a tradução"}" spellcheck="false"></textarea>`;
     const ta = area.querySelector("#typed");
     ta.focus();
     ta.addEventListener("input", () => (btn.disabled = !ta.value.trim()));
@@ -987,12 +997,22 @@ async function grade(st, ex, given) {
   app.querySelectorAll("#area button, #area textarea").forEach((el) => (el.disabled = true));
 
   let correct = ex.answers.some((a) => norm(a) === norm(given));
+  let note = "";
+  // Certo a menos de acentos (espanhol) ou ё (russo): aceita, mas mostra a grafia correta.
+  if (!correct && st.lang) {
+    const hit = ex.answers.find((a) => norm(a, st.lang) === norm(given, st.lang));
+    if (hit) { correct = true; note = `Atenção à grafia: ${hit}`; }
+  }
+  // Russo digitado em letras latinas ("privet"): aceita e mostra em cirílico.
+  if (!correct && st.lang === "ru" && ex.type === "translate") {
+    const hit = ex.answers.find((a) => ruTranslitMatch(a, given));
+    if (hit) { correct = true; note = `Em cirílico: ${hit}`; }
+  }
   // Resposta curta de tema: aceita se contém a resposta esperada como palavra(s) inteira(s).
   if (!correct && ex.type === "typed") {
     const g = ` ${norm(given)} `;
     correct = ex.answers.some((a) => norm(a).length >= 3 && g.includes(` ${norm(a)} `));
   }
-  let note = "";
   // Tradução digitada fora das respostas conhecidas: a IA decide se é válida.
   if (!correct && ex.type === "translate" && aiInfo.mode !== "offline") {
     btn.textContent = "Corrigindo…";

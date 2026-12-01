@@ -1,6 +1,8 @@
 import { EXTRA } from "./lessons-extra.js";
 import { EN_LEVELS } from "./levels-en.js";
 import { DE_LEVELS } from "./levels-de.js";
+import { ES } from "./lessons-es.js";
+import { RU } from "./lessons-ru.js";
 
 // Conteúdo base (funciona sem IA). Cada lição tem vocabulário [pt, alvo] e frases
 // [pt, resposta principal, ...respostas alternativas aceitas].
@@ -157,6 +159,9 @@ for (const k of Object.keys(EXTRA)) COURSES[k].units.push(...EXTRA[k]);
 for (const k of Object.keys(COURSES)) for (const u of COURSES[k].units) u.level ??= "A1";
 COURSES.en.units.push(...EN_LEVELS);
 COURSES.de.units.push(...DE_LEVELS);
+// Idiomas novos já vêm completos (A1–B2) num arquivo só.
+COURSES.es = ES;
+COURSES.ru = RU;
 
 export function allLessons(lang) {
   return COURSES[lang].units.flatMap((u) => u.lessons);

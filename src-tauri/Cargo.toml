@@ -1,6 +1,6 @@
 [package]
 name = "saberopolis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Saberópolis: estude idiomas e qualquer tema com IA e construa sua cidade"
 edition = "2021"
 license = "MIT"
